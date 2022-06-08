@@ -497,7 +497,7 @@ The Healthbar is also controlled by its own script, `Healthbar`.
 
 The game overs are triggered when your main boat's health goes to 0, when the timer runs out, or if you drop enough containers into the water so you cannot meet the demand anymore. If you unload enough containers then `GameEnding` will be triggered instead.
 
- void Start()
+    void Start()
     {   DeleteEnemies();
         song = GameObject.Find("Song");
         Destroy(song);
@@ -509,8 +509,7 @@ The game overs are triggered when your main boat's health goes to 0, when the ti
     {   Destroy(enemygen);
         enemies = GameObject.FindGameObjectsWithTag("enemy");
         foreach (GameObject enemy in enemies)
-        { Destroy(enemy);  }
-    }
+        { Destroy(enemy);  }}
 
 ##  Miscellaneous
 
