@@ -54,5 +54,90 @@ Other than the connected anchors, we can set these four joints' parameters to be
 
 ## Truck 
 
+The containers should be put on a truck. After it detects a container properly unloaded, it will drive away, and a new truck will come to this unloading spot. 
 
+<img src="https://user-images.githubusercontent.com/101795156/172650188-5e5cde0e-629a-4274-bf96-5d500916470e.png" alt="image" width="700"/>
 
+The motion of the truck is determined entirely by the code. As the truck's motion is confined in the z direction, we only need to consider its z position relative to the stop position, `delta_z`. The truck's velocity is constant outside some range, and within that range decelerates before stop and accelerates after a container is placed on. After the truck is moving far away, it will be destroyed and a new one created, which will repeat the same task.  
+
+    void Update()
+    {
+        if (m_velocity > 0f)
+        {
+            truck.Translate(m_velocity * Time.deltaTime * Vector3.forward);
+            float delta_z = truck.position.z - stop_pos;
+
+            if (Mathf.Abs(delta_z) < stop_acc)
+            {
+                if (delta_z > 0f)
+                {
+                    m_velocity += delta_z * Time.deltaTime;
+                }
+                else if (delta_z > -0.05f)
+                {
+                    m_velocity = 0f;
+                    truck.Translate(0.05f * Vector3.forward);
+                }
+                else
+                {
+                    m_velocity = -delta_z / stop_acc * init_velocity;
+                }
+            }
+
+            else if (delta_z > 150f)
+            {
+                Destroy(truck.gameObject);
+            }
+        }
+    }
+
+To see whether the container is well unloaded on the truck, there is a function called `CheckIfContain` which determines this. As the truck always aligns with the z direction, we can use their colliders' bounds to easily check.
+
+    bool CheckIfContain(Collider container)
+    {
+        TrailerEntry = trailer.GetComponent<MeshCollider>();
+        var containerBound = container.bounds;
+        var trackBound = TrailerEntry.bounds;
+        return trackBound.max.x > containerBound.max.x
+            && trackBound.max.z > containerBound.max.z
+            && trackBound.min.x < containerBound.min.x
+            && trackBound.min.z < containerBound.min.z;
+    } 
+
+Besides contains in the trailer of the truck, the container should maintain in the place for 5 seconds. Thus we add a timer in the code, and either exiting trigger or outside the bound resets the timer. After well placed for 5 seconds, a small velocity is added (so the `update()` above will be executed), and the parent transform of the container is set to be the truck.
+
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.gameObject.tag == "block")
+        {
+            ResetTimer(Color.white);
+        }
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
+        if (other.gameObject.tag == "block")
+        {
+            m_Renderer = trailer.GetComponent<MeshRenderer>();
+            if (CheckIfContain(other))
+            {
+                foreach (Material mat in m_Renderer.materials)
+                {
+                    mat.color = Color.green;
+                }
+                t += Time.deltaTime;
+                if (t > delayTime)
+                {
+                    ResetTimer(Color.white);              
+                    Destroy(trailer.GetComponent<BoxCollider>());  //turn off triggering
+
+                    m_velocity += 0.5f;
+                    other.transform.SetParent(truck);                
+                }
+            }
+            else
+            {
+                ResetTimer(Color.red);
+            }
+        }
+    }
