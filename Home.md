@@ -163,4 +163,11 @@ All the behaviors related to the number of containers unloaded is in the script 
                 GameObject.Instantiate(m_TruckPrefab);
             }
 
-For the last truck, we add a little animation controlled by codes, for which the last truck will turn and eventually park in a place. The main camera which is originally on the crane will also transform and follow the truck's motion. This functions are included in the script `GameEnding`.       
+For the last truck, we add a little animation controlled by codes, for which the last truck will turn and eventually park in a place. The main camera which is originally on the crane will also transform and follow the truck's motion. This functions are included in the script `GameEnding`.      
+
+## Turret
+![image](https://user-images.githubusercontent.com/102281396/172675054-891759f0-ded9-4625-a4d4-5487417493da.png)
+## Enemies
+## Game UI
+## 
+
