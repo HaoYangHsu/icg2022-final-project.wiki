@@ -203,8 +203,8 @@ private void Update()
             }
             else { Shottime += Time.deltaTime; } 
         }
-    }
- public void OnTriggerEnter(Collider boxcollider )
+     }
+     public void OnTriggerEnter(Collider boxcollider )
     {
         //Debug.Log("Target");
 
@@ -271,27 +271,20 @@ You will also be able to update/improve the turrets you have, and with each upgr
                 score.GetComponent<Score>().points -= 1000;
                 Rangelevel += 1; 
                 }
-            FX();
-        }
+            FX();}
     }
-    
     public void Heal()
     {
         if (score.GetComponent<Score>().points >= 800 )
-        {
-            Boat.GetComponent<MyHealth>().Modifyhealth(80);
+        {   Boat.GetComponent<MyHealth>().Modifyhealth(80);
             var primitiveIns = GameObject.Instantiate(HealFx);
             primitiveIns.SetActive(true);
             primitiveIns.transform.localPosition = new Vector3(Boat.transform.position.x, Boat.transform.position.y+10, Boat.transform.position.z );
             Destroy(primitiveIns,3f);
-            score.GetComponent<Score>().points -= 800;
+            score.GetComponent<Score>().points -= 800; }
         }
-
-    }
-
-
-    public void Rapidshot()
-    {
+         public void Rapidshot()
+        {
         if (Rangelevel < Maxlevel)
         {
             if (score.GetComponent<Score>().points >= 2000)
@@ -302,15 +295,9 @@ You will also be able to update/improve the turrets you have, and with each upgr
                 }
                 score.GetComponent<Score>().points -= 2000;
              Rapidlevel += 1;
-             FX();
-            }
-            
-            
-        }   
-    }
-
-    public void UpdateMyTurrets()
-    {
+             FX(); }}  }
+        public void UpdateMyTurrets()
+        {
         m_MyTurrets = GameObject.FindGameObjectsWithTag("MyTurret");
         int TurretsLen = m_MyTurrets.Length;
         //Debug.Log(TurretsLen);
@@ -479,19 +466,15 @@ The main menu will let you play the game, select a difficulty mode, or quit the 
 ![image](https://user-images.githubusercontent.com/102281396/172687358-7af1198f-7288-439a-a288-758d426c7e8d.png)
 Press `C` on your keyboard to activate the top-down view. This will let you see the current situation from above while also letting you add your own turrets. Click anywhere on the field to generate a turret with Setat the cost of your points.
 
- void Update()
+    void Update()
     { if (score.GetComponent<Score>().points > energy_required)
       {  if (Input.GetMouseButtonDown(0))
             {   Ray ray = cam.ScreenPointToRay(Input.mousePosition);
                 RaycastHit hit;
                 if (Physics.Raycast(ray, out hit))
-                { SetTurret(hit.point);  }
-             }
-       }
-    }
+                { SetTurret(hit.point);  }}    }    }
     void SetTurret(Vector3 point)
-    {
-        score.GetComponent<Score>().points -= energy_required;
+    {   score.GetComponent<Score>().points -= energy_required;
         float posY = 2f;
         float scalse_factor = (cam.transform.position.y - posY) / (cam.transform.position.y - point.y);
         float posX = cam.transform.position.x + (point.x - cam.transform.position.x) * scalse_factor;
@@ -500,10 +483,7 @@ Press `C` on your keyboard to activate the top-down view. This will let you see 
         NewTurret.transform.position = new Vector3(posX, posY, posZ);
         NewTurret.transform.SetParent(Turrets.transform);
         var Manager = Turrets.GetComponent<TurretsManager>();
-        Manager.UpdateMyTurrets();
-    }
-
-
+        Manager.UpdateMyTurrets(); }
 
 ![image](https://user-images.githubusercontent.com/102281396/172687451-3d12b27f-2a39-4e5d-8277-dd5a81e8d5e2.png)
 In the Game, your interface includes the timer, your score, how many containers need to be unloaded, Health points, turret levels, a shop button, and a button to return to the Main Menu at any point when playing. The shop will have several buttons available for turret upgrades and includes the option to heal your boat.
