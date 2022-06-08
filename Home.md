@@ -540,3 +540,7 @@ Bullets used by both enemies and your own turrets are the same, with the excepti
     }
 ![image](https://user-images.githubusercontent.com/102281396/172709857-53ebb610-3ba6-4195-9f10-8ff24bc0a0f0.png)
 These birds are also generated via instantiation. It is made with a similar script to `Enemygen`
+
+# Credits
+Orville Wilbert: Environments, UI, Turrets, Enemies and enemygen, Healthsystem, Scoring and Container system
+Hsu HaoYang: CraneControls,Trucks,Endings,TurretsSystem,UI,Containercounting,Tutorial
