@@ -167,8 +167,113 @@ For the last truck, we add a little animation controlled by codes, for which the
 
 ## Turret
 ![image](https://user-images.githubusercontent.com/102281396/172675054-891759f0-ded9-4625-a4d4-5487417493da.png)
+These turrets detect incoming enemy ships with a sphere collider set as a trigger, and will start targeting them as soon as they come into the range of the sphere collider. If another object is within range, it will ignore it until the one it is currently targeting has been destroyed.
+
+
+private void Update()
+    {
+        if (m_Target != null) 
+        {
+            Vector3 diffvec = m_Target.transform.position - this.transform.position;
+            Vector3 xzProjection = new Vector3(diffvec.x, 0, diffvec.z);
+
+            var targetBaseQuaternion = Quaternion.FromToRotation(
+                Vector3.left, xzProjection);
+
+            m_Base.transform.localRotation = Quaternion.RotateTowards(
+               m_Base.transform.localRotation,
+               targetBaseQuaternion,
+               MAX_BASE_ROTATION_VELOCITY * Time.deltaTime);
+
+            float xzProjectedLength = xzProjection.magnitude;
+
+            var targetGunQuaternion = Quaternion.FromToRotation(
+                   new Vector3(-xzProjectedLength, 0f, 0f),
+                   new Vector3(-xzProjectedLength, diffvec.y, 0f)
+                   );
+
+            m_Gun.transform.localRotation = Quaternion.RotateTowards(
+                m_Gun.transform.localRotation,
+                targetGunQuaternion,
+                MAX_GUN_ROTATION_VELOCITY * Time.deltaTime);
+            if (Shottime > ShotInterval)
+            {
+                Fire();
+                Shottime = 0;
+            }
+            else { Shottime += Time.deltaTime; } 
+        }
+    }
+ public void OnTriggerEnter(Collider boxcollider )
+    {
+        //Debug.Log("Target");
+
+        if (boxcollider.TryGetComponent<Enemy>(out Enemy enemy))
+        {
+            if (m_Target == null)
+            {  //m_enemies =;
+               
+
+
+                m_Target = boxcollider.gameObject;
+                    istargeting = true;            
+            }
+            else
+            {
+               m_Target = null;
+              istargeting = false;
+            }
+        }
+    }
+    public void OnTriggerStay(Collider boxcollider)
+    {
+        //Debug.Log("Target");
+
+        if (boxcollider.TryGetComponent<Enemy>(out Enemy enemy))
+        {
+            if (m_Target == null)
+            {
+               // m_enemies = GameObject.FindGameObjectsWithTag("enemy");
+             //   m_enemies.trans
+
+
+
+                m_Target = boxcollider.gameObject;
+                istargeting = true;
+            }
+            else
+            {
+          
+            }
+        }
+    }
+
+ 
+
+
+
+    void Fire()
+    {
+        var bullet = GameObject.Instantiate(m_BulletPrefab);
+        bullet.transform.position = m_Gun.transform.position;
+        bullet.GetComponent<Rigidbody>().velocity = -m_Gun.transform.right * 200;
+
+    }
+  
+    
+}
+
+
+
+
+
+
+
+
 
 You will also be able to update/improve the turrets you have, and with each upgrade, you exchange your score for upgrades, and these functions are called whenever you choose to do so.
+
+
     public void Range()
     {
       if (Rangelevel < Maxlevel) { 
@@ -237,7 +342,118 @@ You will also be able to update/improve the turrets you have, and with each upgr
             m_MyTurrets[i].GetComponent<SphereCollider>().radius = radius;
         }
     }
+
+
 ## Enemies
+
+The boats have their own turrets attached to them. The turrets will target the main boat when in range. They also have a health system attached to register hits by our own turrets.
+
+void explode() {
+
+       
+        Explosion.SetActive(true);
+   
+        Destroy(Explosion,5);
+
+        Fire.SetActive(true);
+        Fire.transform.localScale = new Vector3(5,5,5);
+        Destroy(Fire, 1);
+
+    }
+
+
+    void OnEnable()
+    {
+        bang = GetComponent<AudioSource>();
+        currenthealth = max_health;
+        healthbar.SetMaxHealth(max_health);
+        score = GameObject.Find("Scoretext");
+    }
+    private void Start()
+    {
+        max_health = currenthealth; 
+    }
+    public void Modifyhealth(int amount) 
+    {
+        currenthealth += amount;
+ 
+        healthbar.SetHealth(currenthealth);
+    }
+
+ 
+    void Update()
+    {
+        if (currenthealth <= 0) 
+
+        {
+           
+            SoundOnce();
+            Object.transform.position = new Vector3(this.transform.position.x , this.transform.position.y - (5 * Time.deltaTime), this.transform.position.z);
+            Destroy(this.gameObject,1.5f);
+
+        }
+     
+    
+    }
+    public void OnCollisionEnter(Collision other)
+    {
+        if (other.gameObject.tag == "bullet")
+        {
+            
+            Modifyhealth(-10);
+            MeshRenderer renderer = Object.GetComponent<MeshRenderer>();
+            renderer.material.color = Color.red;
+            Invoke("DamageFlash", 0.25f);
+        }
+    }
+    void DamageFlash() 
+    {
+        MeshRenderer renderer = Object.GetComponent<MeshRenderer>();
+        renderer.material.color = Color.white;
+    }
+    void SoundOnce()
+    {
+
+        if (!hasplayed)
+        {
+            bang.Play();
+            explode();
+            score.GetComponent<Score>().points += pointyield; ;
+            hasplayed = true;
+
+        }
+    }
+
+
+
+
+These boats are generated by a spawner, and it instantiates enemies at a set rate.
+![image](https://user-images.githubusercontent.com/102281396/172687508-fc7aace8-073c-4394-96f3-8ecb212f2d4c.png)
+
+ void Awake ()
+    {
+        InvokeRepeating ("GeneratePrimitives", spawn , delay);
+        // GeneratePrimitives(m_SpherePrefab, Random.Range(5, 10));
+    }
+
+    public void GeneratePrimitives()
+    {
+       
+            var primitiveIns = GameObject.Instantiate(m_Enemyboat1);
+            primitiveIns.transform.localPosition = new Vector3(this.transform.position.x, transform.position.y, Random.Range(-m_Dimension.x, m_Dimension.y));
+            primitiveIns.GetComponent<Health>().currenthealth += HPboost;
+
+
+    }
+
+
 ## Game UI
+
+
+![image](https://user-images.githubusercontent.com/102281396/172687358-7af1198f-7288-439a-a288-758d426c7e8d.png)
+
+
+![image](https://user-images.githubusercontent.com/102281396/172687451-3d12b27f-2a39-4e5d-8277-dd5a81e8d5e2.png)
+
 ## 
 
