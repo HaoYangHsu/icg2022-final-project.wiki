@@ -26,5 +26,33 @@ We will get the size of the detected object's box collider to determine the posi
             AnchorPos[3] = new Vector3(ContainerHalfSize.x
                 , ContainerHalfSize.y, -ContainerHalfSize.z);
 
+Other than the connected anchors, we can set these four joints' parameters to be the same.  
+
+        for (int i = 0; i < m_JointForObjects.Length; i ++)
+        {
+            m_JointForObjects[i].xMotion = ConfigurableJointMotion.Limited;
+            m_JointForObjects[i].yMotion = ConfigurableJointMotion.Limited;
+            m_JointForObjects[i].zMotion = ConfigurableJointMotion.Limited;
+            m_JointForObjects[i].angularXMotion = ConfigurableJointMotion.Limited;
+            m_JointForObjects[i].angularYMotion = ConfigurableJointMotion.Limited;
+            m_JointForObjects[i].angularZMotion = ConfigurableJointMotion.Limited;
+
+            var limit = m_JointForObjects[i].linearLimit;
+            limit.limit = 5.5f;
+            m_JointForObjects[i].linearLimit = limit;
+
+            m_JointForObjects[i].autoConfigureConnectedAnchor = false;
+            m_JointForObjects[i].connectedAnchor = AnchorPos[i];
+            m_JointForObjects[i].anchor = new Vector3(0f, -0.27f, 0f);
+            m_JointForObjects[i].connectedBody = m_DetectedObject.GetComponent<Rigidbody>();
+
+
+            var ydrive = m_JointForObjects[i].yDrive;
+            ydrive.positionDamper = 30f;
+            m_JointForObjects[i].yDrive = ydrive;
+        }
+
+## Truck 
+
 
 
