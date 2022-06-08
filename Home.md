@@ -387,12 +387,9 @@ The spawner is called by the `Count` script to have its values changed, and make
 
 
 
-         
-
-
 ## Game UI
 ![image](https://user-images.githubusercontent.com/102281396/172696151-3c5754a0-d9d9-4b19-b3d4-75b3ef4cbe24.png)
-The main menu will let you play the game, select a difficulty mode, or quit the game. All of this is done in one scene, and when play is pressed, The camera will switch over to the one used in gameplay, and many other objects will be activated. 
+The main menu will let you play the game, select a difficulty mode, or quit the game. All of this is done in one scene, and when play is pressed, `PlayGame()` is called and The camera will switch over to the one used in gameplay, and many other objects will be activated. Each difficulty option is mapped to its own button and will modify the game based on how many containers need to be loaded. There are 3, `easy()`, `Normal()`, and `Hard();` `back()`is called when playing the game and will take you back to the Title Screen by reloading the scene.
 
         public void PlayGame() {
         this.gameObject.SetActive(false);
@@ -436,7 +433,7 @@ The main menu will let you play the game, select a difficulty mode, or quit the 
     }
 
 ![image](https://user-images.githubusercontent.com/102281396/172687358-7af1198f-7288-439a-a288-758d426c7e8d.png)
-Press `C` on your keyboard to activate the top-down view. This will let you see the current situation from above while also letting you add your own turrets. Click anywhere on the field to generate a turret with Setat the cost of your points.
+Press `C` on your keyboard to activate the top-down view. This will let you see the current situation from above while also letting you add your own turrets. Click anywhere on the field to generate a turret with `SetTurret` at the cost of some of your points.
 
     void Update()
     { if (score.GetComponent<Score>().points > energy_required)
@@ -458,7 +455,62 @@ Press `C` on your keyboard to activate the top-down view. This will let you see 
         Manager.UpdateMyTurrets(); }
 
 ![image](https://user-images.githubusercontent.com/102281396/172687451-3d12b27f-2a39-4e5d-8277-dd5a81e8d5e2.png)
-In the Game, your interface includes the timer, your score, how many containers need to be unloaded, Health points, turret levels, a shop button, and a button to return to the Main Menu at any point when playing. The shop will have several buttons available for turret upgrades and includes the option to heal your boat.
+In the Game, your interface includes the timer, your score, how many containers need to be unloaded, Health points, turret levels, a shop button, and a button to return to the Main Menu at any point when playing. The shop will have several buttons available for turret upgrades and includes the option to heal your boat. "ToUnload" or "Remaining" indicates how many containers left need to be unloaded. the Timer is your limited time during each game. The Score will be your currency for upgrades and can be generated through destroying boats or successfully unloading containers. On the left side of the screen there are a couple of icons to display the level of each upgrade. `Range` and `Cooldown` can only be upgraded 10 times. Afterwards, the game will not let you upgrade them anymore. All this is managed with the `TurretsManager` script.
+
+## Health
+the health bar is made on the Canvas of the game. It is comprised of an image and a slider that controls the fill of the image. `MyHealth` controls the main boat's health, while `Health` controls the enemies' health. When your health goes to 0, it will trigger a game Over and the ship will play an exploding animation and SFX while also blowing up all containers still present within the vicinity.
+
+     void OnEnable()
+    {bang = GetComponent<AudioSource>();
+        currenthealth = max_health;
+        healthbar.SetMaxHealth(max_health); }
+     public void Modifyhealth(int amount)
+    { currenthealth += amount;
+        healthbar.SetHealth(currenthealth);
+    }
+    void LateUpdate()
+    {   if (currenthealth <= 0)
+        {  Collider[] colliders = Physics.OverlapSphere(Object.transform.position, radius);
+            foreach (Collider proximity in colliders)
+
+            { if ( proximity.gameObject.tag == "block")
+                {  Rigidbody rigg = proximity.GetComponent<Rigidbody>();
+                   if (rigg != null)
+            {rigg.AddExplosionForce(expforce, transform.position, radius); }}}
+            SoundOnce();
+            badend.SetActive(true);
+            Destroy(this.gameObject,1f);}
+        currenthealth = Mathf.Clamp(currenthealth, 0, max_health); }
+
+
+The Healthbar is also controlled by its own script, `Healthbar`.
+
+
+    public void SetHealth(int health)
+    { slider.value = health; }
+    public void SetMaxHealth(int health)
+    { slider.maxValue = health;
+      slider.value = health;}
+
+
+## Ending
+
+The game overs are triggered when your main boat's health goes to 0, when the timer runs out, or if you drop enough containers into the water so you cannot meet the demand anymore. If you unload enough containers then `GameEnding` will be triggered instead.
+
+ void Start()
+    {   DeleteEnemies();
+        song = GameObject.Find("Song");
+        Destroy(song);
+        LIGHT.color = Color.red + Color.blue * 0.3f + Color.green * 0.1f;
+        LIGHT.intensity = 0.5f;
+        m_camera.clearFlags = CameraClearFlags.SolidColor;
+        GameOver.SetActive(true); }
+    void DeleteEnemies()
+    {   Destroy(enemygen);
+        enemies = GameObject.FindGameObjectsWithTag("enemy");
+        foreach (GameObject enemy in enemies)
+        { Destroy(enemy);  }
+    }
 
 ##  Miscellaneous
 
@@ -483,4 +535,5 @@ Bullets used by both enemies and your own turrets are the same, with the excepti
         //_Fire.transform.localScale = new Vector3(8, 8, 8);
         Destroy(_Fire, 0.6f);
     }
-
+![image](https://user-images.githubusercontent.com/102281396/172709857-53ebb610-3ba6-4195-9f10-8ff24bc0a0f0.png)
+These birds are also generated via instantiation. It is made with a similar script to `Enemygen`
