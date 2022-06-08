@@ -142,7 +142,7 @@ Besides contains in the trailer of the truck, the container should maintain in t
         }
     }
 
-All the behaviors related to the number of containers unloaded is in the script `Count`. We use `GameObject.FindGameObjectsWithTag`, a handy function to deal with prefabs, to see whether there is a truck in the scene. If a truck's job is completed and so destroyed, the number of containers remained to be unloaded is updated, some points are given to the player, and a new truck is created.  
+All the behaviors related to the number of containers unloaded are in the script `Count`. We use `GameObject.FindGameObjectsWithTag`, a handy function to deal with prefabs, to see whether there is a truck in the scene. If a truck's job is completed and so destroyed, the number of containers that remained to be unloaded is updated, some points are given to the player, and a new truck is created.  
 
         getCount = GameObject.FindGameObjectsWithTag("truck");
         int count = getCount.Length;
@@ -163,11 +163,11 @@ All the behaviors related to the number of containers unloaded is in the script 
                 GameObject.Instantiate(m_TruckPrefab);
             }
 
-For the last truck, we add a little animation controlled by codes, for which the last truck will turn and eventually park in a place. The main camera which is originally on the crane will also transform and follow the truck's motion. This functions are included in the script `GameEnding`.      
+For the last truck, we add a little animation controlled by codes, for which the last truck will turn and eventually park in a place. The main camera which is originally on the crane will also transform and follow the truck's motion. These functions are included in the script `GameEnding`.      
 
 ## Turret
 ![image](https://user-images.githubusercontent.com/102281396/172675054-891759f0-ded9-4625-a4d4-5487417493da.png)
-These turrets detect incoming enemy ships with a sphere collider set as a trigger, and will start targeting them as soon as they come into the range of the sphere collider. If another object is within range, it will ignore it until the one it is currently targeting has been destroyed.
+These turrets detect incoming enemy ships with a sphere collider set as a trigger and will start targeting them as soon as they come into the range of the sphere collider. If another object is within range, it will ignore it until the one it is currently targeting has been destroyed.
 
 
 private void Update()
@@ -212,9 +212,6 @@ private void Update()
         {
             if (m_Target == null)
             {  //m_enemies =;
-               
-
-
                 m_Target = boxcollider.gameObject;
                     istargeting = true;            
             }
@@ -235,32 +232,20 @@ private void Update()
             {
                // m_enemies = GameObject.FindGameObjectsWithTag("enemy");
              //   m_enemies.trans
-
-
-
                 m_Target = boxcollider.gameObject;
                 istargeting = true;
             }
             else
             {
-          
             }
         }
     }
-
- 
-
-
-
-    void Fire()
+     void Fire()
     {
         var bullet = GameObject.Instantiate(m_BulletPrefab);
         bullet.transform.position = m_Gun.transform.position;
         bullet.GetComponent<Rigidbody>().velocity = -m_Gun.transform.right * 200;
-
-    }
-  
-    
+    }  
 }
 
 
@@ -295,13 +280,10 @@ You will also be able to update/improve the turrets you have, and with each upgr
         if (score.GetComponent<Score>().points >= 800 )
         {
             Boat.GetComponent<MyHealth>().Modifyhealth(80);
-
             var primitiveIns = GameObject.Instantiate(HealFx);
             primitiveIns.SetActive(true);
             primitiveIns.transform.localPosition = new Vector3(Boat.transform.position.x, Boat.transform.position.y+10, Boat.transform.position.z );
-
             Destroy(primitiveIns,3f);
-                
             score.GetComponent<Score>().points -= 800;
         }
 
@@ -345,23 +327,15 @@ You will also be able to update/improve the turrets you have, and with each upgr
 
 
 ## Enemies
-
 The boats have their own turrets attached to them. The turrets will target the main boat when in range. They also have a health system attached to register hits by our own turrets.
 
-void explode() {
-
-       
+    void explode(){
         Explosion.SetActive(true);
-   
         Destroy(Explosion,5);
-
         Fire.SetActive(true);
         Fire.transform.localScale = new Vector3(5,5,5);
         Destroy(Fire, 1);
-
     }
-
-
     void OnEnable()
     {
         bang = GetComponent<AudioSource>();
@@ -379,21 +353,16 @@ void explode() {
  
         healthbar.SetHealth(currenthealth);
     }
-
- 
     void Update()
     {
         if (currenthealth <= 0) 
-
         {
-           
             SoundOnce();
-            Object.transform.position = new Vector3(this.transform.position.x , this.transform.position.y - (5 * Time.deltaTime), this.transform.position.z);
+            Object.transform.position = new Vector3(this.transform.position.x , this.transform.position.y - (5 * Time.deltaTime), 
+            this.transform.position.z);
             Destroy(this.gameObject,1.5f);
-
         }
-     
-    
+
     }
     public void OnCollisionEnter(Collision other)
     {
@@ -412,46 +381,35 @@ void explode() {
         renderer.material.color = Color.white;
     }
     void SoundOnce()
-    {
-
-        if (!hasplayed)
-        {
+    {   if (!hasplayed){
             bang.Play();
             explode();
             score.GetComponent<Score>().points += pointyield; ;
             hasplayed = true;
-
         }
     }
 
+These boats are generated by a spawner, and it instantiates enemies at a set rate. It will spawn bulkier and faster boats as you play the game.
 
-
-
-These boats are generated by a spawner, and it instantiates enemies at a set rate.
 ![image](https://user-images.githubusercontent.com/102281396/172687508-fc7aace8-073c-4394-96f3-8ecb212f2d4c.png)
+
 
  void Awake ()
     {
         InvokeRepeating ("GeneratePrimitives", spawn , delay);
         // GeneratePrimitives(m_SpherePrefab, Random.Range(5, 10));
     }
-
     public void GeneratePrimitives()
-    {
-       
-            var primitiveIns = GameObject.Instantiate(m_Enemyboat1);
-            primitiveIns.transform.localPosition = new Vector3(this.transform.position.x, transform.position.y, Random.Range(-m_Dimension.x, m_Dimension.y));
-            primitiveIns.GetComponent<Health>().currenthealth += HPboost;
-
-
-    }
+    { var primitiveIns = GameObject.Instantiate(m_Enemyboat1);
+      primitiveIns.transform.localPosition = new Vector3(this.transform.position.x, transform.position.y, Random.Range(-m_Dimension.x, 
+      m_Dimension.y));
+      rimitiveIns.GetComponent<Health>().currenthealth += HPboost; }
 
 
 ## Game UI
 
 
 ![image](https://user-images.githubusercontent.com/102281396/172687358-7af1198f-7288-439a-a288-758d426c7e8d.png)
-
 
 ![image](https://user-images.githubusercontent.com/102281396/172687451-3d12b27f-2a39-4e5d-8277-dd5a81e8d5e2.png)
 
