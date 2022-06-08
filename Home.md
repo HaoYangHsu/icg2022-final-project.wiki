@@ -167,6 +167,76 @@ For the last truck, we add a little animation controlled by codes, for which the
 
 ## Turret
 ![image](https://user-images.githubusercontent.com/102281396/172675054-891759f0-ded9-4625-a4d4-5487417493da.png)
+
+You will also be able to update/improve the turrets you have, and with each upgrade, you exchange your score for upgrades, and these functions are called whenever you choose to do so.
+    public void Range()
+    {
+      if (Rangelevel < Maxlevel) { 
+        if (score.GetComponent<Score>().points >= 1000) {
+            
+                for (int i = 0; i < m_MyTurrets.Length; i++)
+                {
+                    m_MyTurrets[i].GetComponent<SphereCollider>().radius *= Rangeupgrade;
+                }
+                score.GetComponent<Score>().points -= 1000;
+                Rangelevel += 1; 
+                }
+            FX();
+        }
+    }
+    
+    public void Heal()
+    {
+        if (score.GetComponent<Score>().points >= 800 )
+        {
+            Boat.GetComponent<MyHealth>().Modifyhealth(80);
+
+            var primitiveIns = GameObject.Instantiate(HealFx);
+            primitiveIns.SetActive(true);
+            primitiveIns.transform.localPosition = new Vector3(Boat.transform.position.x, Boat.transform.position.y+10, Boat.transform.position.z );
+
+            Destroy(primitiveIns,3f);
+                
+            score.GetComponent<Score>().points -= 800;
+        }
+
+    }
+
+
+    public void Rapidshot()
+    {
+        if (Rangelevel < Maxlevel)
+        {
+            if (score.GetComponent<Score>().points >= 2000)
+            {
+                for (int i = 0; i < m_MyTurrets.Length; i++)
+                {
+                    m_MyTurrets[i].GetComponent<MyTurret>().ShotInterval /= Rapidupgrade;
+                }
+                score.GetComponent<Score>().points -= 2000;
+             Rapidlevel += 1;
+             FX();
+            }
+            
+            
+        }   
+    }
+
+    public void UpdateMyTurrets()
+    {
+        m_MyTurrets = GameObject.FindGameObjectsWithTag("MyTurret");
+        int TurretsLen = m_MyTurrets.Length;
+        //Debug.Log(TurretsLen);
+
+        float ShotInterval = m_MyTurrets[0].GetComponent<MyTurret>().ShotInterval;
+        float radius = m_MyTurrets[0].GetComponent<SphereCollider>().radius;
+
+        for (int i = TurretsLenOrigin; i < TurretsLen; i++)
+        {
+            m_MyTurrets[i].GetComponent<MyTurret>().ShotInterval = ShotInterval;
+            m_MyTurrets[i].GetComponent<SphereCollider>().radius = radius;
+        }
+    }
 ## Enemies
 ## Game UI
 ## 
