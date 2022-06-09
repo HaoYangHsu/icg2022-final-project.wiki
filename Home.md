@@ -1,6 +1,10 @@
 # Welcome to the icg2022-final-project wiki!
-# About
+
+## About
+
  In this game, you are working as a technician in a harbor who is tasked with unloading cargo ships via operating a crane. However, some raider boats are about to sabotage the supply by destroying the cargo ship, and you must also take the defend the harbor as the harbor has no one else to help you out. Build and upgrade turrets to shoot those boats down and carry out your task till completion.
+
+### Tutorial video: https://www.youtube.com/watch?v=qd0XFNpky-g (in Chinese)
 
 ![image](https://user-images.githubusercontent.com/102281396/172718214-5b64fdae-f4b5-446d-85ae-3fed4fe269ee.png)
 
