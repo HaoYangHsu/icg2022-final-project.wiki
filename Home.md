@@ -6,6 +6,8 @@
 
 ### Tutorial video: https://www.youtube.com/watch?v=qd0XFNpky-g (in Chinese)
 
+### Play the game through WebGL: https://homepage.ntu.edu.tw/~b08202055/ICG2022_final_project/
+
 ![image](https://user-images.githubusercontent.com/102281396/172718214-5b64fdae-f4b5-446d-85ae-3fed4fe269ee.png)
 
 ## Crane Control
